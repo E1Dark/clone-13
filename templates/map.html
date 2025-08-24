@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+<style>
+    #map { height: 600px; }
+    .cluster-marker { background-color: #007bff; color: white; border-radius: 50%; text-align: center; }
+    .vip-marker { border: 3px solid gold; }
+    .premium-marker { border: 3px solid blue; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" id="search-input" class="form-control" placeholder="Поиск по адресу...">
+            <button class="btn btn-primary" id="search-btn">Поиск</button>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="number" id="radius-input" class="form-control" placeholder="Радиус (км)" value="5">
+            <button class="btn btn-outline-secondary" id="radius-btn">Применить радиус</button>
+        </div>
+    </div>
+</div>
+
+<div id="map"></div>
+
+<script>
+const listingsData = {{ listings_data|safe }};
+let map, markers = L.markerClusterGroup();
+
+function initMap() {
+    map = L.map('map').setView([51.1694, 71.4491], 12); // Координаты по умолчанию
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Добавляем маркеры
+    listingsData.forEach(listing => {
+        const marker = L.marker([listing.lat, listing.lng], {
+            icon: L.divIcon({
+                className: `custom-marker ${listing.is_vip ? 'vip-marker' : ''} ${listing.is_premium ? 'premium-marker' : ''}`,
+                html: `<div style="background-color: ${listing.is_vip ? 'gold' : listing.is_premium ? 'blue' : 'red'}; 
+                                 width: 20px; height: 20px; border-radius: 50%;"></div>`,
+                iconSize: [20, 20]
+            })
+        });
+        
+        marker.bindPopup(`
+            <div>
+                <h6>${listing.title}</h6>
+                <p><strong>${listing.price} ₸</strong></p>
+                <p>${listing.type}</p>
+                <a href="${listing.url}" class="btn btn-primary btn-sm">Подробнее</a>
+            </div>
+        `);
+        
+        markers.addLayer(marker);
+    });
+    
+    map.addLayer(markers);
+    
+    // Поиск по адресу
+    document.getElementById('search-btn').addEventListener('click', function() {
+        const query = document.getElementById('search-input').value;
+        if (query) {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        const result = data[0];
+                        map.setView([result.lat, result.lon], 14);
+                    }
+                });
+        }
+    });
+    
+    // Поиск в радиусе
+    document.getElementById('radius-btn').addEventListener('click', function() {
+        const radius = document.getElementById('radius-input').value;
+        const center = map.getCenter();
+        
+        // Обновляем URL с параметрами
+        const url = new URL(window.location);
+        url.searchParams.set('lat', center.lat);
+        url.searchParams.set('lng', center.lng);
+        url.searchParams.set('radius', radius);
+        window.location.href = url.toString();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initMap);
+</script>
+{% endblock %}

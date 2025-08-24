@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Новое объявление' if mode == 'create' else 'Редактирование' }} — Krisha Clone{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {{ form.title.label_tag }} {{ form.title }}
+        {{ form.deal_type.label_tag }} {{ form.deal_type }}
+        {{ form.prop_type.label_tag }} {{ form.prop_type }}
+        {{ form.price.label_tag }} {{ form.price }}
+        {{ form.currency.label_tag }} {{ form.currency }}
+        {{ form.city.label_tag }} {{ form.city }}
+        {{ form.district.label_tag }} {{ form.district }}
+        {{ form.address.label_tag }} {{ form.address }}
+        {{ form.rooms.label_tag }} {{ form.rooms }}
+        {{ form.area_total.label_tag }} {{ form.area_total }}
+        {{ form.area_kitchen.label_tag }} {{ form.area_kitchen }}
+        {{ form.floor.label_tag }} {{ form.floor }}
+        {{ form.floors_total.label_tag }} {{ form.floors_total }}
+        {{ form.phone.label_tag }} {{ form.phone }}
+        {{ form.latitude.label_tag }} {{ form.latitude }}
+        {{ form.longitude.label_tag }} {{ form.longitude }}
+        <div class="md:col-span-2">
+          {{ form.description.label_tag }} {{ form.description }}
+        </div>
+        <div class="md:col-span-2">
+          <div class="font-semibold mb-2">Удобства</div>
+          {{ form.amenities }}
+        </div>
+        <label class="flex items-center gap-2 md:col-span-2">
+          {{ form.is_active }} <span>Активно</span>
+        </label>
+      </div>
+
+      <div class="mt-4">
+        <div class="font-semibold mb-2">Фотографии</div>
+        {{ formset.management_form }}
+        {% for f in formset %}
+          <div class="flex items-center gap-3 mb-2">
+            {{ f.image }} {{ f.is_primary }}
+            {% if f.instance.pk %}<img src="{{ f.instance.image.url }}" class="h-16 rounded">{% endif %}
+            {{ f.DELETE }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <a class="btn btn-secondary" href="/">Отмена</a>
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

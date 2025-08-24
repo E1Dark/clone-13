@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Карта — Krisha Clone{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+  <aside class="lg:col-span-1">
+    <div class="card">
+      <form method="get" class="space-y-3">
+        {{ filter.form.deal_type.label_tag }} {{ filter.form.deal_type }}
+        {{ filter.form.prop_type.label_tag }} {{ filter.form.prop_type }}
+        {{ filter.form.city.label_tag }} {{ filter.form.city }}
+        {{ filter.form.district.label_tag }} {{ filter.form.district }}
+        {{ filter.form.rooms.label_tag }} {{ filter.form.rooms }}
+        {{ filter.form.price_min.label_tag }} {{ filter.form.price_min }}
+        {{ filter.form.price_max.label_tag }} {{ filter.form.price_max }}
+        <label class="flex items-center gap-2">
+           {{ filter.form.has_photos }} <span>Только с фото</span>
+        </label>
+        <button class="btn btn-primary w-full">Фильтровать</button>
+      </form>
+    </div>
+  </aside>
+
+  <section class="lg:col-span-3">
+    <div id="map" style="height: 600px" class="rounded-2xl"></div>
+  </section>
+</div>
+
+<!-- Скрипт карты -->
+<script>
+  const map = L.map('map').setView([54.88, 69.14], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+  }).addTo(map);
+</script>
+
+<!-- Данные из Django -->
+<script id="map-data" type="application/json">
+  {{ items_json|safe }}
+</script>
+
+<script>
+  const dataEl = document.getElementById("map-data");
+  try {
+    const arr = JSON.parse(dataEl.textContent);
+    arr.forEach(it => {
+      if (it.latitude && it.longitude) {
+        const m = L.marker([it.latitude, it.longitude]).addTo(map);
+        m.bindPopup(
+          `<a href='/p/${it.id}/' class='font-semibold'>${it.title}</a><br>${Math.round(it.price)} ${it.currency}`
+        );
+      }
+    });
+  } catch (e) {
+    console.error("Ошибка парсинга данных карты:", e);
+  }
+</script>
+{% endblock %}

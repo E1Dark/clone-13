@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Чат по объявлению: {{ chat.listing.title }}</h5>
+                <span class="badge bg-primary">{{ chat.listing.price }} ₸</span>
+            </div>
+            
+            <div class="card-body" style="height: 400px; overflow-y: auto;">
+                {% for message in messages %}
+                <div class="d-flex mb-3 {% if message.sender == request.user %}justify-content-end{% endif %}">
+                    <div class="card {% if message.sender == request.user %}bg-primary text-white{% endif %}" style="max-width: 70%;">
+                        <div class="card-body">
+                            <p class="card-text mb-1">{{ message.content }}</p>
+                            <small class="text-muted">
+                                {{ message.sender.username }}, 
+                                {{ message.created_at|date:"H:i d.m.Y" }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="card-footer">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        {{ form.content }}
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

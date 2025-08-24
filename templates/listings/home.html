@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Объявления — Krisha Clone{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+  <aside class="md:col-span-1">
+    <div class="card">
+      <form method="get" class="space-y-3">
+        {{ filter.form.deal_type.label_tag }} {{ filter.form.deal_type }}
+        {{ filter.form.prop_type.label_tag }} {{ filter.form.prop_type }}
+        {{ filter.form.city.label_tag }} {{ filter.form.city }}
+        {{ filter.form.district.label_tag }} {{ filter.form.district }}
+        {{ filter.form.rooms.label_tag }} {{ filter.form.rooms }}
+        {{ filter.form.price_min.label_tag }} {{ filter.form.price_min }}
+        {{ filter.form.price_max.label_tag }} {{ filter.form.price_max }}
+        <label class="flex items-center gap-2">
+           {{ filter.form.has_photos }} <span>Только с фото</span>
+        </label>
+        <button class="btn btn-primary w-full">Фильтровать</button>
+      </form>
+    </div>
+  </aside>
+  <section class="md:col-span-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for p in page_obj %}
+      <article class="card">
+        <a href="{% url 'detail' p.pk %}" class="block">
+          {% with img=p.images.all|first %}
+            {% if img %}
+              <img src="{{ img.image.url }}" alt="" class="w-full h-44 object-cover rounded-xl mb-3">
+            {% else %}
+              <div class="w-full h-44 bg-gray-200 rounded-xl mb-3"></div>
+            {% endif %}
+          {% endwith %}
+          <h3 class="font-semibold line-clamp-1">{{ p.title }}</h3>
+          <div class="mt-1 text-sm text-gray-600">{{ p.get_deal_type_display }} · {{ p.get_prop_type_display }}</div>
+          <div class="mt-2 font-bold">{{ p.price|floatformat:0 }} {{ p.currency }}</div>
+          <div class="text-sm text-gray-500 line-clamp-1">{{ p.city }} {{ p.district }}</div>
+        </a>
+      </article>
+      {% empty %}
+      <div class="text-gray-500">Ничего не найдено</div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-6 flex items-center justify-center gap-2">
+      {% if page_obj.has_previous %}
+        <a class="chip" href="?page={{ page_obj.previous_page_number }}{% if request.GET %}&{{ request.GET.urlencode }}{% endif %}">Назад</a>
+      {% endif %}
+      <span class="chip">Стр. {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="chip" href="?page={{ page_obj.next_page_number }}{% if request.GET %}&{{ request.GET.urlencode }}{% endif %}">Вперёд</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
